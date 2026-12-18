@@ -1,0 +1,26 @@
+# .preview/compose.preview.yml: layered on top of docker-compose.yml
+services:
+  front:
+    image: caddy:2
+    ports: ["8080:8080"]
+    volumes:
+      - ./.preview/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /home/tenki/preview-logs:/logs
+    depends_on: [web, admin, space, api, live]
+  api:
+    env_file: !override [.preview/api.env, .env.preview]
+  worker:
+    env_file: !override [.preview/api.env, .env.preview]
+  beat-worker:
+    env_file: !override [.preview/api.env, .env.preview]
+  migrator:
+    env_file: !override [.preview/api.env, .env.preview]
+    profiles: [migrate]        # run by up.sh and the deploy's migrations stage
+  live:
+    env_file: [.preview/live.env, .env.preview]
+  plane-db:
+    env_file: !override [.preview/plane.env]
+  plane-mq:
+    env_file: !override [.preview/plane.env]
+  proxy:
+    profiles: [unused]         # the front Caddy below does its routing

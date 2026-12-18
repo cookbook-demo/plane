@@ -1,0 +1,19 @@
+# .preview/Caddyfile: the routes of apps/proxy, plus an access log for the sweeper
+:8080 {
+	log {
+		output file /logs/access.log
+	}
+	request_body {
+		max_size 5MB
+	}
+	redir /spaces /spaces/ permanent
+	redir /god-mode /god-mode/ permanent
+	reverse_proxy /spaces/* space:3000
+	reverse_proxy /god-mode/* admin:3000
+	reverse_proxy /live/* live:3000
+	reverse_proxy /api/* api:8000
+	reverse_proxy /auth/* api:8000
+	reverse_proxy /static/* api:8000
+	reverse_proxy /uploads/* plane-minio:9000
+	reverse_proxy /* web:3000
+}
